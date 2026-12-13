@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Der Fall der verdrehten Zahlen</title>
+<script>
+function zeigeFehler(t){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#a8321f;color:#fff;padding:16px;font:17px sans-serif;line-height:1.4';d.textContent=t;(document.body||document.documentElement).appendChild(d)}
+window.onerror=function(m,u,z){zeigeFehler('Der Code ist beschädigt und kann nicht starten (Zeile '+z+': '+m+'). Bitte den Assistenten bitten, den Code noch einmal vollständig auszugeben.')};
+function laden(){zeigeFehler('Die Spieldateien konnten nicht geladen werden. Bitte das Internet prüfen und die Datei noch einmal öffnen.')}
+</script>
+<link rel="stylesheet" href="https://joern2368.github.io/escape-kern/v1/spiel.css" onerror="laden()">
+</head>
+<body>
+<div id="app"></div>
+<script src="https://joern2368.github.io/escape-kern/v1/szenario-detektiv.js" onerror="laden()"></script>
+<script>
+/* ===== INHALT DES ESCAPE ROOMS ===== */
+const CONFIG = {
+  spielname: `Der Fall der verdrehten Zahlen`,
+  titel: `Geschicktes Rechnen`,
+  untertitel: `Mit Rechengesetzen schneller rechnen`,
+  fach: `Mathematik`,
+  klasse: `6`,
+  szenario: `detektiv`,
+  anrede: `ihr`,
+  timerMinuten: 45,
+  hinweisStrafeSekunden: 60,
+  symbolModus: true,
+  alleRaetsel: true,
+  vorlesen: false,
+  silbenschrift: false,
+  einleitung: ``,
+  abschluss: ``,
+
+  raeume: [
+    {
+      name: ``,
+      text: ``,
+      infos: [
+        { ort: 6, titel: `Das Kommutativgesetz`, text: `Bei Plus darfst du die Zahlen vertauschen. Das Zeichen vor einer Zahl gehört zu ihr. Beim Vertauschen nimmst du es immer mit. Beispiel: 8 − 3 + 2 = 8 + 2 − 3.` },
+        { ort: 5, titel: `Das Assoziativgesetz`, text: `Bei reinen Plusaufgaben darfst du Klammern beliebig setzen. Du darfst sie auch weglassen. Beispiel: 3 + (5 + 2) = (3 + 5) + 2 = 3 + 5 + 2.` },
+        { ort: 7, titel: `Glatte Zahlen suchen`, text: `Geschickte Rechner suchen Zahlen, die zusammen eine glatte Zahl ergeben. Zum Beispiel ergeben 2,5 und 7,5 zusammen 10. Bei Brüchen helfen gleiche Nenner: 1/3 und 2/3 ergeben 1.` }
+      ],
+      raetsel: [
+        { typ: `wahrfalsch`, ort: 3,
+          frage: `Im Papierkorb liegen zerknüllte Notizen des Betrügers. Ist die Umformung richtig oder falsch?`,
+          aussagen: [
+            { text: `5,6 − 2,8 + 4,4 = 5,6 + 4,4 − 2,8`, wahr: true },
+            { text: `14,1 − 3,8 + 4,1 = 14,1 − 4,1 + 3,8`, wahr: false },
+            { text: `1,7 − 3,6 + 2,8 − 0,8 = 1,7 + 2,8 − 3,6 − 0,8`, wahr: true },
+            { text: `12,6 + (4,5 + 2,4) = 12,6 + 2,4 + 4,5`, wahr: true }
+          ],
+          hinweis: `Prüft bei jeder Zahl: Ist das Zeichen davor mitgewandert?` },
+        { typ: `eingabe`, ort: 4,
+          frage: `Der Tresor öffnet sich nur mit dem richtigen Ergebnis. Rechnet geschickt: 7,4 + 3,3 + 3,6 + 2,7`,
+          antworten: [`17`, `17,0`],
+          hinweis: `Sucht zwei Paare, die zusammen glatte Zahlen ergeben.` },
+        { typ: `auswahl`, ort: 2,
+          frage: `Am Telefon fragt die Kommissarin nach dieser Aufgabe: 1/4 + 2/5 + 3/4 − 2/5. Was kommt heraus?`,
+          optionen: [`1`, `1/2`, `4/5`, `2`],
+          hinweis: `Stellt zuerst die Brüche mit gleichem Nenner zusammen.`,
+          erklaerung: `1/4 + 3/4 = 1. Und 2/5 − 2/5 = 0. Das Ergebnis ist 1.` }
+      ]
+    },
+    {
+      name: ``,
+      text: ``,
+      infos: [
+        { ort: 6, titel: `Die Minusklammerregel`, text: `Steht ein Minuszeichen vor der Klammer, darfst du die Klammer weglassen. Dann drehst du jedes Rechenzeichen in der Klammer um. Aus Plus wird Minus. Aus Minus wird Plus. Beispiel: 10 − (4 + 1) = 10 − 4 − 1.` },
+        { ort: 1, titel: `Plus vor der Klammer`, text: `Steht ein Plus vor der Klammer, darfst du die Klammer einfach weglassen. Die Rechenzeichen in der Klammer bleiben gleich. Beispiel: 5 + (3 − 1) = 5 + 3 − 1.` },
+        { ort: 7, titel: `Klammer berechnen oder auflösen?`, text: `Ergibt die Klammer allein schnell eine einfache Zahl, rechnest du sie zuerst aus. Passt eine Zahl in der Klammer besser zu einer Zahl außerhalb, löst du die Klammer zuerst auf. Beispiel: 3,5 + (6,5 − 2) = 3,5 + 6,5 − 2 = 8.` }
+      ],
+      raetsel: [
+        { typ: `luecke`, ort: 5,
+          frage: `Auf dem Stadtplan steht eine Regel. Ein Teil ist verwischt. Vervollständigt den Text.`,
+          text: `Steht ein [Minuszeichen|Minus] vor der Klammer, darfst du die Klammer weglassen. Dann drehst du jedes [Rechenzeichen|Zeichen|Vorzeichen] in der Klammer um. Aus einem Plus in der Klammer wird dann ein [Minus].`,
+          extraWoerter: [`Komma`, `Plus`],
+          hinweise: [`Gemeint ist das Zeichen für Subtrahieren.`, `Gemeint sind Plus und Minus.`, `Es ist das Gegenteil von Plus.`],
+          hinweis: `Lest die Lerntafeln in diesem Raum.` },
+        { typ: `auswahl`, ort: 3,
+          frage: `An der Kreidetafel steht: 34,5 − 23,2 − 6,8. Welche Rechnung ist geschickt und richtig?`,
+          optionen: [`34,5 − (23,2 + 6,8) = 34,5 − 30 = 4,5`, `34,5 − (23,2 − 6,8) = 34,5 − 16,4 = 18,1`, `34,5 − 23,2 + 6,8 = 11,3 + 6,8 = 18,1`, `34,5 − (23,2 + 6,8) = 34,5 − 30 = 64,5`],
+          hinweis: `Fasst die beiden Zahlen hinter den Minuszeichen zusammen. Prüft auch das Ergebnis.`,
+          erklaerung: `23,2 + 6,8 = 30. Dann ist 34,5 − 30 = 4,5.` },
+        { typ: `gruppen`, ort: 8,
+          frage: `Sortiert die Fallakten: Rechnet man die Klammer besser zuerst aus oder löst man sie besser zuerst auf?`,
+          gruppen: [
+            { name: `Klammer zuerst ausrechnen`, begriffe: [`22,7 + (14,8 + 5,2)`, `2/3 − (4/5 − 2/5)`, `21,4 − (4,6 + 3,4 − 4,6)`], hinweis: `Ergibt die Klammer allein schnell eine einfache Zahl?` },
+            { name: `Klammer zuerst auflösen`, begriffe: [`4,5 + (2,5 − 3,2) − 1,8`, `12,4 − (4,3 + 3,6) − 1,7`, `(1/2 + 4/9) + (1/2 − 5/9)`], hinweis: `Passt eine Zahl in der Klammer gut zu einer Zahl außerhalb?` }
+          ],
+          hinweis: `Schaut euch bei jeder Aufgabe zuerst nur die Klammer an.` }
+      ]
+    },
+    {
+      name: ``,
+      text: ``,
+      infos: [
+        { ort: 6, titel: `Vom Text zur Rechnung`, text: `Wörter wie ausgeben, kaufen oder abziehen bedeuten Minus. Wörter wie dazubekommen oder verdienen bedeuten Plus. Die Summe ist das Ergebnis einer Plusaufgabe.` },
+        { ort: 8, titel: `Typische Fehler`, text: `Viele Fehler passieren beim Vertauschen und bei Klammern. Oft wandert das Zeichen nicht mit der Zahl mit. Oft vergisst man bei Minus vor der Klammer, die Zeichen umzudrehen.` },
+        { ort: 4, titel: `Der Überschlag`, text: `Mit einem Überschlag prüfst du, ob ein Ergebnis stimmen kann. Runde die Zahlen auf einfache Werte und rechne im Kopf. Beispiel: 75,1 − 49,34 ist ungefähr 75 − 50 = 25.` }
+      ],
+      raetsel: [
+        { typ: `auswahl`, ort: 7,
+          frage: `Im Fotoalbum klebt eine Rechnung des Betrügers: 22,4 − (11,4 + 4,5) = 22,4 − 11,4 + 4,5 = 15,5. Welche Rechnung ist richtig?`,
+          optionen: [`22,4 − 11,4 − 4,5 = 6,5`, `22,4 − 11,4 + 4,5 = 15,5`, `22,4 + 11,4 − 4,5 = 29,3`, `22,4 − 11,4 − 4,5 = 7,5`],
+          hinweis: `Achtet auf das Zeichen vor der Klammer. Rechnet danach genau nach.`,
+          erklaerung: `Vor der Klammer steht Minus. Also wird aus dem Plus in der Klammer ein Minus: 22,4 − 11,4 − 4,5 = 6,5.` },
+        { typ: `zuordnen`, ort: 2,
+          frage: `Die Kamera hat vier Fälle fotografiert. Ordnet jedem Text den passenden Rechenausdruck zu.`,
+          paare: [
+            [`Mia hat 30 € Taschengeld. Sie kauft Süßigkeiten für 5,35 € und ein T-Shirt für 9,95 €. Oma schenkt ihr 6,40 €.`, `30 − (5,35 + 9,95) + 6,40`],
+            [`Kemal will 30 km Rad fahren. Er fährt 9,95 km, dann 6,4 km und dann 5,35 km. Wie viele Kilometer fehlen?`, `(30 − 9,95) − (6,4 + 5,35)`],
+            [`Subtrahiere die Summe von 6,4 und 5,35 von der Summe von 30 und 9,95.`, `(30 + 9,95) − (6,4 + 5,35)`],
+            [`Kim hat 30 €. Sie gibt 9,95 € aus. Dann verdient sie 6,40 € und 5,35 € dazu.`, `(30 − 9,95) + (6,40 + 5,35)`]
+          ],
+          hinweise: [`Mia gibt zweimal Geld aus und bekommt einmal Geld dazu.`, `Von den 30 km zieht man alle gefahrenen Strecken ab.`, `Hier bildet man zuerst zwei Summen.`, `Kim gibt einmal Geld aus und bekommt zweimal Geld dazu.`],
+          hinweis: `Achtet bei jedem Text darauf, was weggenommen wird und was dazukommt.` },
+        { typ: `reihenfolge`, ort: 5,
+          frage: `Auf den Flaschen stehen die Schritte einer geschickten Rechnung. Bringt sie in die richtige Reihenfolge. Der Anfang kommt nach oben!`,
+          elemente: [`9,7 − 5,9 + 6,3 − 6`, `= 9,7 + 6,3 − 5,9 − 6`, `= 16 − (5,9 + 6)`, `= 16 − 11,9`, `= 4,1`],
+          hinweis: `Zuerst wird vertauscht. Danach wird zusammengefasst.` }
+      ]
+    }
+  ]
+};
+
+/* ===== Brüche übereinander darstellen (nur Anzeige, die Lösungsprüfung bleibt gleich) ===== */
+(function(){
+  var stil = document.createElement('style');
+  stil.textContent = '.bruch{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-size:.92em}'
+    + '.bruch .bz,.bruch .bn{display:block;padding:0 .15em}'
+    + '.bruch .bs{display:block;align-self:stretch;height:0;border-top:2px solid currentColor;font-size:0;line-height:0;overflow:hidden;margin:2px 0}';
+  document.head.appendChild(stil);
+  var muster = new RegExp('([0-9]+)/([0-9]+)', 'g');
+  function ueberspringen(el){
+    while (el) {
+      if (el.nodeType === 1) {
+        var t = el.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'INPUT' || t === 'SELECT' || t === 'OPTION' || t === 'TITLE') return true;
+        if (el.isContentEditable || (typeof SVGElement !== 'undefined' && el instanceof SVGElement)) return true;
+        if (el.classList && el.classList.contains('bruch')) return true;
+      }
+      el = el.parentNode;
+    }
+    return false;
+  }
+  function teil(klasse, inhalt){
+    var s = document.createElement('span');
+    s.className = klasse;
+    s.textContent = inhalt;
+    return s;
+  }
+  function bearbeiteText(knoten){
+    var text = knoten.nodeValue;
+    if (!text || text.indexOf('/') < 0 || !knoten.parentNode || ueberspringen(knoten.parentNode)) return;
+    muster.lastIndex = 0;
+    if (!muster.test(text)) return;
+    muster.lastIndex = 0;
+    var frag = document.createDocumentFragment();
+    var pos = 0, m;
+    while ((m = muster.exec(text)) !== null) {
+      if (m.index > pos) frag.appendChild(document.createTextNode(text.slice(pos, m.index)));
+      var b = document.createElement('span');
+      b.className = 'bruch';
+      b.appendChild(teil('bz', m[1]));
+      b.appendChild(teil('bs', '/'));
+      b.appendChild(teil('bn', m[2]));
+      frag.appendChild(b);
+      pos = m.index + m[0].length;
+    }
+    if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+    knoten.parentNode.replaceChild(frag, knoten);
+  }
+  function bearbeite(wurzel){
+    if (!wurzel) return;
+    if (wurzel.nodeType === 3) { bearbeiteText(wurzel); return; }
+    if (wurzel.nodeType !== 1 || ueberspringen(wurzel)) return;
+    var gang = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, null);
+    var liste = [], k;
+    while ((k = gang.nextNode())) liste.push(k);
+    liste.forEach(bearbeiteText);
+  }
+  var beobachter = new MutationObserver(function(aenderungen){
+    aenderungen.forEach(function(a){
+      if (a.type === 'characterData') bearbeiteText(a.target);
+      a.addedNodes.forEach(bearbeite);
+    });
+  });
+  beobachter.observe(document.body, { childList: true, subtree: true, characterData: true });
+  bearbeite(document.body);
+})();
+
+/* ===== Fehler zählen und Zeit abziehen ===== */
+const FEHLER = {
+  strafeSekunden: 60, /* Zeitabzug pro Fehlversuch, 0 = kein Abzug */
+  zaehlerAnzeigen: true /* true = Fehlerzähler unten links und auf dem Abschluss-Bildschirm */
+};
+(function(){
+  var schluessel = 'fehler-' + CONFIG.spielname;
+  var anzahl = 0;
+  try {
+    var spielstand = false;
+    for (var i = 0; i < localStorage.length; i++) { if ((localStorage.key(i) || '').indexOf('escape-') === 0) spielstand = true; }
+    anzahl = spielstand ? (parseInt(localStorage.getItem(schluessel), 10) || 0) : 0;
+    localStorage.setItem(schluessel, anzahl);
+  } catch (e) {}
+
+  /* Die Uhr des Spiels merken, um bei Fehlern Sekunden abzuziehen */
+  var uhrSchritt = null;
+  var altesSetInterval = window.setInterval;
+  window.setInterval = function(f, ms){
+    if (ms === 1000 && typeof f === 'function') uhrSchritt = f;
+    return altesSetInterval.apply(window, arguments);
+  };
+
+  var stil = document.createElement('style');
+  stil.textContent = '#fehlerZaehler{position:fixed;left:10px;bottom:10px;z-index:50;background:#fff;color:#a8321f;border:2px solid #a8321f;border-radius:999px;padding:4px 12px;font:bold 15px sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}'
+    + '#fehlerZaehler.blink{animation:fzBlink .8s}'
+    + '@keyframes fzBlink{0%{transform:scale(1)}30%{transform:scale(1.25);background:#a8321f;color:#fff}100%{transform:scale(1)}}'
+    + '.fehlerZeile{margin-top:6px;font-weight:bold}';
+  document.head.appendChild(stil);
+
+  var anzeige = null;
+  function zeigeAnzahl(neu){
+    if (!FEHLER.zaehlerAnzeigen) return;
+    if (!anzeige) {
+      anzeige = document.createElement('div');
+      anzeige.id = 'fehlerZaehler';
+      document.body.appendChild(anzeige);
+    }
+    anzeige.textContent = '✗ Fehler: ' + anzahl + (neu && FEHLER.strafeSekunden > 0 && uhrSchritt ? '   −' + FEHLER.strafeSekunden + ' s' : '');
+    if (neu) {
+      anzeige.classList.remove('blink');
+      void anzeige.offsetWidth;
+      anzeige.classList.add('blink');
+      setTimeout(function(){ anzeige.textContent = '✗ Fehler: ' + anzahl; }, 2000);
+    }
+  }
+
+  function fehlerGemacht(){
+    anzahl++;
+    try { localStorage.setItem(schluessel, anzahl); } catch (e) {}
+    if (FEHLER.strafeSekunden > 0 && uhrSchritt) {
+      for (var s = 0; s < FEHLER.strafeSekunden; s++) uhrSchritt();
+    }
+    zeigeAnzahl(true);
+  }
+
+  function abschlussErgaenzen(){
+    if (!FEHLER.zaehlerAnzeigen || document.querySelector('.fehlerZeile')) return;
+    var gang = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), k, ziel = null;
+    while ((k = gang.nextNode())) {
+      var eltern = k.parentNode;
+      if (!eltern || eltern.tagName === 'SCRIPT' || eltern.tagName === 'STYLE' || eltern.tagName === 'TITLE') continue;
+      if (k.nodeValue.indexOf('Hinweise genutzt') >= 0) { ziel = eltern; break; }
+    }
+    if (!ziel || ziel === document.body) return;
+    var zeile = document.createElement(ziel.tagName === 'SPAN' || ziel.tagName === 'B' || ziel.tagName === 'STRONG' ? 'div' : ziel.tagName);
+    zeile.className = 'fehlerZeile';
+    zeile.textContent = 'Fehlversuche: ' + anzahl + (FEHLER.strafeSekunden > 0 ? ' (je ' + FEHLER.strafeSekunden + ' Sekunden Abzug)' : '');
+    var reihe = ziel.parentNode && ziel.parentNode !== document.body && ziel.parentNode.children.length <= 3 ? ziel.parentNode : ziel;
+    reihe.parentNode.insertBefore(zeile, reihe.nextSibling);
+    if (anzeige) anzeige.style.display = 'none';
+  }
+
+  /* Ein Fehlversuch erkennt man am Wackeln (falsche Antwort oder falscher Code am Schloss) */
+  var beobachter = new MutationObserver(function(aenderungen){
+    var getroffen = [];
+    aenderungen.forEach(function(a){
+      if (a.type === 'attributes') {
+        var el = a.target;
+        if (el.classList && el.classList.contains('wackeln') && (a.oldValue || '').split(' ').indexOf('wackeln') < 0 && getroffen.indexOf(el) < 0) getroffen.push(el);
+      } else if (a.addedNodes.length) {
+        abschlussErgaenzen();
+      }
+    });
+    getroffen.forEach(function(){ fehlerGemacht(); });
+  });
+  beobachter.observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, childList: true, subtree: true });
+  if (anzahl > 0) zeigeAnzahl(false);
+  else if (FEHLER.zaehlerAnzeigen) zeigeAnzahl(false);
+})();
+</script>
+<script src="https://joern2368.github.io/escape-kern/v1/engine.js" onerror="laden()"></script>
+</body>
+</html>
